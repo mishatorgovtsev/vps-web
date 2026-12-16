@@ -1,0 +1,173 @@
+﻿@model ProjectDetailsViewModel
+@{
+    var p = Model.Project;
+    var r = p.Request;
+    var today = Model.Today;
+    var stages = p.Stages.OrderBy(s => s.OrderNumber).ToList();
+    var deadline = p.Deadline();
+    ViewData["Title"] = $"Проект № {p.ProjectId}";
+}
+
+<link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+
+<div class="page-head">
+    <h1>
+        Проект № @p.ProjectId
+        <span class="@StatusBadge.Css(p.Status)">@p.Status</span>
+        @if (p.IsOverdue(today))
+        {
+            <span class="badge badge--error">Просрочен</span>
+        }
+    </h1>
+    <a class="btn btn--ghost" asp-action="Index">← К списку</a>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="card">
+    <dl class="kv">
+        <dt>Заявка</dt>
+        <dd>
+            @if (Model.IsManager)
+            {
+                <a asp-controller="Requests" asp-action="Details" asp-route-id="@r.RequestId">№ @r.RequestId</a>
+            }
+            else
+            {
+                <span>№ @r.RequestId</span>
+            }
+        </dd>
+
+        <dt>@(r.ApplicantType == ApplicantTypes.Legal ? "Организация" : "ФИО")</dt>
+        <dd>@r.ApplicantName</dd>
+
+        @if (!string.IsNullOrEmpty(r.ContactPerson))
+        {
+            <dt>Контактное лицо</dt>
+            <dd>@r.ContactPerson</dd>
+        }
+
+        <dt>Телефон</dt>
+        <dd>@r.Phone</dd>
+
+        <dt>Адрес объекта</dt>
+        <dd>@r.ObjectAddress</dd>
+
+        <dt>Вид работ</dt>
+        <dd>@r.WorkType.Name</dd>
+
+        <dt>Принят в работу</dt>
+        <dd>@p.AcceptedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+
+        <dt>Ответственный прораб</dt>
+        <dd>@(p.Foreman?.FullName ?? "не назначен")</dd>
+
+        <dt>Плановый срок</dt>
+        <dd>@(deadline?.ToString("dd.MM.yyyy") ?? "—")</dd>
+
+        @if (p.CompletedAt.HasValue)
+        {
+            <dt>Завершён</dt>
+            <dd>@p.CompletedAt.Value.ToString("dd.MM.yyyy HH:mm")</dd>
+        }
+    </dl>
+</div>
+
+@if (Model.IsManager)
+{
+    <div class="actions-grid">
+        <div class="card">
+            <h2>Ответственный прораб</h2>
+            <form asp-action="Reassign" asp-route-id="@p.ProjectId" method="post">
+                <div class="field">
+                    <select name="foremanId" asp-items="Model.Foremen">
+                        <option value="">Не назначен</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn--primary">Сохранить</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Состояние проекта</h2>
+            @if (p.Status == ProjectStatuses.InProgress)
+            {
+                <p class="muted small">Приостановленный проект: прораб не сможет менять статусы этапов.</p>
+                <form asp-action="Hold" asp-route-id="@p.ProjectId" method="post">
+                    <button type="submit" class="btn btn--danger">Приостановить проект</button>
+                </form>
+            }
+            else if (p.Status == ProjectStatuses.OnHold)
+            {
+                <p class="muted small">Проект приостановлен. Плановые даты этапов при этом не сдвигаются.</p>
+                <form asp-action="Resume" asp-route-id="@p.ProjectId" method="post">
+                    <button type="submit" class="btn btn--primary">Возобновить проект</button>
+                </form>
+            }
+            else
+            {
+                <p class="muted small">Проект завершён.</p>
+            }
+        </div>
+    </div>
+}
+else if (p.Status == ProjectStatuses.OnHold)
+{
+    <div class="alert alert--error">Проект приостановлен менеджером: менять статусы этапов нельзя.</div>
+}
+
+<div class="card">
+    <h2>Этапы</h2>
+    <div class="table-wrap">
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>№</th>
+                <th>Этап</th>
+                <th>Длительность, дн.</th>
+                <th>План</th>
+                <th>Факт</th>
+                <th>Статус</th>
+                @if (Model.CanEditStages)
+                {
+                    <th>Изменить статус</th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in stages)
+            {
+                <tr class="@(s.IsOverdue(today) ? "row--overdue" : "")">
+                    <td>@s.OrderNumber</td>
+                    <td>@s.Name</td>
+                    <td>@s.DurationDays</td>
+                    <td>
+                        @s.PlannedDate.ToString("dd.MM.yyyy")
+                        @if (s.IsOverdue(today))
+                        {
+                            <div class="text-danger small">просрочен на @s.DaysOverdue(today) дн.</div>
+                        }
+                    </td>
+                    <td>@(s.ActualDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                    <td><span class="@StatusBadge.Css(s.Status)">@s.Status</span></td>
+                    @if (Model.CanEditStages)
+                    {
+                        <td>
+                            <form asp-action="ChangeStageStatus" method="post" class="inline-form">
+                                <input type="hidden" name="stageId" value="@s.StageId" />
+                                <select name="status">
+                                    @foreach (var st in new[] { StageStatuses.NotStarted, StageStatuses.InProgress, StageStatuses.Completed })
+                                    {
+                                        <option value="@st" selected="@(s.Status == st)">@st</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn--ghost btn--sm">Сохранить</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

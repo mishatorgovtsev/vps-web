@@ -1,0 +1,62 @@
+﻿@model OverdueViewModel
+@{
+    ViewData["Title"] = "Просроченные этапы";
+}
+
+<link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+
+<h1>Просроченные этапы</h1>
+
+<div class="stats">
+    <div class="card stat">
+        <div class="stat-value">@Model.ProjectsCount</div>
+        <div class="muted small">просроченных проектов</div>
+    </div>
+    <div class="card stat">
+        <div class="stat-value">@Model.Items.Count</div>
+        <div class="muted small">просроченных этапов</div>
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card"><p class="muted">Просроченных этапов нет.</p></div>
+}
+else
+{
+    <div class="card table-wrap">
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>Проект</th>
+                <th>Заказчик</th>
+                <th>Вид работ</th>
+                <th>Этап</th>
+                <th>Плановая дата</th>
+                <th>Просрочено, дн.</th>
+                @if (Model.IsManager)
+                {
+                    <th>Прораб</th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr class="row--overdue">
+                    <td><a asp-action="Details" asp-route-id="@i.ProjectId">№ @i.ProjectId</a></td>
+                    <td>@i.ApplicantName</td>
+                    <td>@i.WorkTypeName</td>
+                    <td>@i.StageName</td>
+                    <td>@i.PlannedDate.ToString("dd.MM.yyyy")</td>
+                    <td class="text-danger">@i.DaysOverdue</td>
+                    @if (Model.IsManager)
+                    {
+                        <td>@(i.ForemanName ?? "не назначен")</td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

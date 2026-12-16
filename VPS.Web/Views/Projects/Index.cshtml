@@ -1,0 +1,91 @@
+﻿@model ProjectListViewModel
+@{
+    ViewData["Title"] = Model.IsManager ? "Проекты" : "Мои проекты";
+    var statuses = new[] { ProjectStatuses.InProgress, ProjectStatuses.OnHold, ProjectStatuses.Completed };
+}
+
+<link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+
+<div class="page-head">
+    <h1>@ViewData["Title"]</h1>
+    @if (Model.IsManager)
+    {
+        <a class="btn btn--ghost" asp-controller="Reports" asp-action="Projects"
+           asp-route-status="@Model.Status" asp-route-overdueOnly="@Model.OverdueOnly">Скачать Excel</a>
+    }
+</div>
+
+<partial name="_Alerts" />
+
+<form method="get" asp-action="Index" class="filters card">
+    <div class="field">
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+            <option value="@ProjectListViewModel.AllStatuses"
+                    selected="@(Model.Status == ProjectListViewModel.AllStatuses)">Все</option>
+            @foreach (var s in statuses)
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+    </div>
+
+    <label class="check">
+        <input type="checkbox" name="overdueOnly" value="true" checked="@Model.OverdueOnly" />
+        <span>Только просроченные</span>
+    </label>
+
+    <button type="submit" class="btn btn--primary">Применить</button>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card"><p class="muted">Проектов по выбранным условиям нет.</p></div>
+}
+else
+{
+    <div class="card table-wrap">
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>№</th>
+                <th>Заказчик</th>
+                <th>Вид работ</th>
+                @if (Model.IsManager)
+                {
+                    <th>Прораб</th>
+                }
+                <th>Этапы</th>
+                <th>Плановый срок</th>
+                <th>Статус</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Items)
+            {
+                <tr class="@(p.IsOverdue ? "row--overdue" : "")">
+                    <td><a asp-action="Details" asp-route-id="@p.ProjectId">№ @p.ProjectId</a></td>
+                    <td>
+                        @p.ApplicantName
+                        <div class="muted small">Заявка № @p.RequestId</div>
+                    </td>
+                    <td>@p.WorkTypeName</td>
+                    @if (Model.IsManager)
+                    {
+                        <td>@(p.ForemanName ?? "не назначен")</td>
+                    }
+                    <td>@p.StagesDone из @p.StagesTotal</td>
+                    <td>
+                        @(p.Deadline?.ToString("dd.MM.yyyy") ?? "—")
+                        @if (p.IsOverdue)
+                        {
+                            <div class="text-danger small">просрочен на @p.DaysOverdue дн.</div>
+                        }
+                    </td>
+                    <td><span class="@StatusBadge.Css(p.Status)">@p.Status</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

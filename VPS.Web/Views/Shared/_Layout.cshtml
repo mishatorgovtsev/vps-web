@@ -1,0 +1,72 @@
+﻿@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isManager = User.IsInRole(UserRoles.Manager);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isOverduePage = controller == "Projects" && action == "Overdue";
+    var isProjectsPage = controller == "Projects" && action != "Overdue";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — ВПС</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="@(isAuth ? "shell" : "shell shell--public")">
+
+    @if (isAuth)
+    {
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">ВПС</a>
+            <div class="brand-sub">Инженерные сети, г. Владимир</div>
+
+            <nav class="nav">
+                @if (isManager)
+                {
+                    <a class="nav-link @(controller == "Requests" ? "is-active" : "")"
+                       asp-controller="Requests" asp-action="Index">Заявки</a>
+                    <a class="nav-link @(isProjectsPage ? "is-active" : "")"
+                       asp-controller="Projects" asp-action="Index">Проекты</a>
+                }
+                else
+                {
+                    <a class="nav-link @(isProjectsPage ? "is-active" : "")"
+                       asp-controller="Projects" asp-action="Index">Мои проекты</a>
+                }
+                <a class="nav-link @(isOverduePage ? "is-active" : "")"
+                   asp-controller="Projects" asp-action="Overdue">Просрочено</a>
+                <a class="nav-link @(controller == "Home" ? "is-active" : "")"
+                   asp-controller="Home" asp-action="Index">Публичная страница</a>
+            </nav>
+
+            <div class="user-box">
+                <div class="user-name">@User.GetFullName()</div>
+                <div class="user-role">@(isManager ? "Менеджер" : "Прораб")</div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn--ghost btn--block">Выйти</button>
+                </form>
+            </div>
+        </aside>
+    }
+
+    <div class="page">
+        @if (!isAuth)
+        {
+            <header class="public-header">
+                <a class="brand" asp-controller="Home" asp-action="Index">ВПС</a>
+                <a class="btn btn--ghost" asp-controller="Account" asp-action="Login">Вход для сотрудников</a>
+            </header>
+        }
+
+        <main class="content">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,79 @@
+﻿@model ApplyViewModel
+@{
+    ViewData["Title"] = "Заявка на подключение";
+}
+
+<link rel="stylesheet" href="~/css/apply.css" asp-append-version="true" />
+
+<div class="form-card card">
+    <h1>Заявка на подключение инженерных сетей</h1>
+    <p class="muted">
+        Заполните форму, и менеджер ООО «ВПС» свяжется с вами по указанному телефону.
+    </p>
+    <p class="hint">Учебный проект: используйте вымышленные данные.</p>
+
+    <form asp-action="Index" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert--error"></div>
+
+        <div class="form-row">
+            <div class="field">
+                <label asp-for="ApplicantType"></label>
+                <select asp-for="ApplicantType" data-legal="@ApplicantTypes.Legal"
+                        asp-items="@ApplicantTypes.All.Select(t => new SelectListItem(t, t))"></select>
+                <span asp-validation-for="ApplicantType" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="ApplicantName" id="name-label"></label>
+                <input asp-for="ApplicantName" maxlength="200" />
+                <span asp-validation-for="ApplicantName" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="field" id="contact-person-field">
+            <label asp-for="ContactPerson"></label>
+            <input asp-for="ContactPerson" maxlength="150" />
+            <span asp-validation-for="ContactPerson" class="field-error"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="field">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" type="tel" placeholder="+7 (900) 555-01-01" autocomplete="tel" />
+                <span asp-validation-for="Phone" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" maxlength="150" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label asp-for="ObjectAddress"></label>
+            <input asp-for="ObjectAddress" maxlength="300" />
+            <span asp-validation-for="ObjectAddress" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="WorkTypeId"></label>
+            <select asp-for="WorkTypeId" asp-items="Model.WorkTypes">
+                <option value="0">Выберите вид работ</option>
+            </select>
+            <span asp-validation-for="WorkTypeId" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Comment"></label>
+            <textarea asp-for="Comment" rows="4" maxlength="1000"></textarea>
+            <span asp-validation-for="Comment" class="field-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn--primary">Отправить заявку</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/apply.js" asp-append-version="true"></script>
+}

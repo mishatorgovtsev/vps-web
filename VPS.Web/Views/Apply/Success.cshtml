@@ -1,0 +1,14 @@
+﻿@model int
+@{
+    ViewData["Title"] = "Заявка принята";
+}
+
+<div class="auth-card card">
+    <h1>Заявка отправлена</h1>
+    <p>Номер вашей заявки: <strong class="request-number">№ @Model</strong></p>
+    <p class="muted">
+        Сохраните номер: по нему менеджер сможет найти вашу заявку при звонке.
+        Мы свяжемся с вами по указанному телефону.
+    </p>
+    <a class="btn btn--primary" asp-controller="Home" asp-action="Index">На главную</a>
+</div>

@@ -1,0 +1,75 @@
+﻿.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.page-head h1 { margin: 0; }
+h1 .badge, h2 .badge { font-size: .8rem; vertical-align: middle; margin-left: 8px; }
+
+.card + .card, .card + .actions-grid, .actions-grid + .card,
+.alert + .card, .stats + .card { margin-top: 16px; }
+
+.filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+}
+.filters .field { margin-bottom: 0; min-width: 200px; }
+.filters .check { margin-bottom: 0; padding-bottom: 9px; }
+
+.table-wrap { overflow-x: auto; }
+.small { font-size: .85rem; }
+
+/* Пары «название: значение» */
+.kv {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 8px 16px;
+    margin: 0;
+}
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* Просроченные строки */
+table.grid tr.row--overdue td { background: rgba(224, 90, 90, .08); }
+table.grid tr.row--overdue:hover td { background: rgba(224, 90, 90, .14); }
+
+/* Форма смены статуса в строке таблицы */
+.inline-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+.inline-form select, .field select {
+    padding: 6px 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+.field select { padding: 9px 12px; }
+
+.btn--sm { padding: 6px 12px; font-size: .9rem; }
+.btn--danger { background: transparent; color: var(--error); border-color: var(--error); }
+.btn--danger:hover { background: rgba(224, 90, 90, .12); }
+.badge--muted { color: var(--muted); }
+
+/* Счётчики на странице просрочки */
+.stats { display: flex; gap: 16px; margin-bottom: 16px; }
+.stat { min-width: 200px; text-align: center; }
+.stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+
+@media (max-width: 800px) {
+    .actions-grid { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 1fr; }
+    .filters { flex-direction: column; align-items: stretch; }
+    .stats { flex-direction: column; }
+}

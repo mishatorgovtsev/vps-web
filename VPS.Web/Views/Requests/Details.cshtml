@@ -1,0 +1,162 @@
+﻿@model RequestDetailsViewModel
+@{
+    var r = Model.Request;
+    ViewData["Title"] = $"Заявка № {r.RequestId}";
+}
+
+<link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+
+<div class="page-head">
+    <h1>
+        Заявка № @r.RequestId
+        <span class="@StatusBadge.Css(r.Status)">@r.Status</span>
+    </h1>
+    <a class="btn btn--ghost" asp-action="Index">← К списку</a>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="card">
+    <dl class="kv">
+        <dt>Подана</dt>
+        <dd>@r.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+
+        <dt>Тип заявителя</dt>
+        <dd>@r.ApplicantType</dd>
+
+        <dt>@(r.ApplicantType == ApplicantTypes.Legal ? "Организация" : "ФИО")</dt>
+        <dd>@r.ApplicantName</dd>
+
+        @if (!string.IsNullOrEmpty(r.ContactPerson))
+        {
+            <dt>Контактное лицо</dt>
+            <dd>@r.ContactPerson</dd>
+        }
+
+        <dt>Телефон</dt>
+        <dd>@r.Phone</dd>
+
+        @if (!string.IsNullOrEmpty(r.Email))
+        {
+            <dt>E-mail</dt>
+            <dd>@r.Email</dd>
+        }
+
+        <dt>Адрес объекта</dt>
+        <dd>@r.ObjectAddress</dd>
+
+        <dt>Вид работ</dt>
+        <dd>@r.WorkType.Name</dd>
+
+        @if (!string.IsNullOrEmpty(r.Comment))
+        {
+            <dt>Комментарий</dt>
+            <dd>@r.Comment</dd>
+        }
+
+        @if (r.ProcessedAt.HasValue)
+        {
+            <dt>Обработана</dt>
+            <dd>@r.ProcessedAt.Value.ToString("dd.MM.yyyy HH:mm")@(Model.ProcessedByName != null ? $", {Model.ProcessedByName}" : "")</dd>
+        }
+
+        @if (r.Status == RequestStatuses.Rejected && !string.IsNullOrEmpty(r.RejectReason))
+        {
+            <dt>Причина отклонения</dt>
+            <dd>@r.RejectReason</dd>
+        }
+    </dl>
+</div>
+
+@if (r.Status == RequestStatuses.New)
+{
+    <div class="actions-grid">
+        <div class="card">
+            <h2>Принять заявку</h2>
+            <p class="muted small">
+                Будет создан проект, этапы скопируются из шаблона вида работ «@r.WorkType.Name».
+            </p>
+            <form asp-action="Accept" asp-route-id="@r.RequestId" method="post">
+                <div class="field">
+                    <label for="foremanId">Ответственный прораб</label>
+                    <select id="foremanId" name="foremanId" asp-items="Model.Foremen">
+                        <option value="">Назначить позже</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn--primary">Принять заявку</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Отклонить заявку</h2>
+            <form asp-action="Reject" asp-route-id="@r.RequestId" method="post">
+                <div class="field">
+                    <label for="reason">Причина отклонения</label>
+                    <textarea id="reason" name="reason" rows="3" maxlength="500" required></textarea>
+                </div>
+                <button type="submit" class="btn btn--danger">Отклонить</button>
+            </form>
+        </div>
+    </div>
+}
+else if (r.Status == RequestStatuses.Rejected)
+{
+    <div class="card">
+        <form asp-action="Reopen" asp-route-id="@r.RequestId" method="post">
+            <button type="submit" class="btn btn--ghost">Вернуть в «Новая»</button>
+        </form>
+    </div>
+}
+
+@if (r.Project != null)
+{
+    var p = r.Project;
+    var stages = p.Stages.OrderBy(s => s.OrderNumber).ToList();
+
+    <div class="card">
+        <h2>
+            Проект № @p.ProjectId
+            <span class="@StatusBadge.Css(p.Status)">@p.Status</span>
+        </h2>
+
+        <dl class="kv">
+            <dt>Принят в работу</dt>
+            <dd>@p.AcceptedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+
+            <dt>Ответственный прораб</dt>
+            <dd>@(p.Foreman?.FullName ?? "не назначен")</dd>
+
+            @if (stages.Count > 0)
+            {
+                <dt>Плановый срок завершения</dt>
+                <dd>@stages.Max(s => s.PlannedDate).ToString("dd.MM.yyyy")</dd>
+            }
+        </dl>
+
+        <div class="table-wrap">
+            <table class="grid">
+                <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Этап</th>
+                    <th>Длительность, дн.</th>
+                    <th>Плановая дата</th>
+                    <th>Статус</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var s in stages)
+                {
+                    <tr>
+                        <td>@s.OrderNumber</td>
+                        <td>@s.Name</td>
+                        <td>@s.DurationDays</td>
+                        <td>@s.PlannedDate.ToString("dd.MM.yyyy")</td>
+                        <td><span class="@StatusBadge.Css(s.Status)">@s.Status</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
