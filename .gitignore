@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+# IDE
+.idea/
+.vs/
+*.user
+*.suo
+*.DotSettings.user
+
+# SQLite database (created on first run from migrations)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Misc
+*.log
+~$*
+Thumbs.db
+.DS_Store
